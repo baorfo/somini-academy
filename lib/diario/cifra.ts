@@ -35,14 +35,20 @@ export function cifrarBytes(bytes: Buffer, chave: Buffer = chaveDosDados()): Buf
   return Buffer.concat([Buffer.from(MAGIA), iv, tag, corpo]);
 }
 
+const MAGIA_LEGADA = "YOKA1";
+
 export function decifrarBytes(arquivo: Buffer, chave: Buffer = chaveDosDados()): Buffer {
-  const cabeca = arquivo.subarray(0, MAGIA.length).toString("utf8");
-  if (cabeca !== MAGIA && cabeca !== "YOKA1") {
+  let deslocamento: number;
+  if (arquivo.subarray(0, MAGIA.length).toString("utf8") === MAGIA) {
+    deslocamento = MAGIA.length;
+  } else if (arquivo.subarray(0, MAGIA_LEGADA.length).toString("utf8") === MAGIA_LEGADA) {
+    deslocamento = MAGIA_LEGADA.length;
+  } else {
     throw new Error("Caderno ilegível.");
   }
-  const iv = arquivo.subarray(5, 17);
-  const tag = arquivo.subarray(17, 33);
-  const corpo = arquivo.subarray(33);
+  const iv = arquivo.subarray(deslocamento, deslocamento + 12);
+  const tag = arquivo.subarray(deslocamento + 12, deslocamento + 28);
+  const corpo = arquivo.subarray(deslocamento + 28);
   const cifra = createDecipheriv("aes-256-gcm", chave, iv);
   cifra.setAuthTag(tag);
   return Buffer.concat([cifra.update(corpo), cifra.final()]);
