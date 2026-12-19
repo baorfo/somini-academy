@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Somini Academy — Teste da Abertura</title>
+<style>
+  :root{
+    --preto:#04070D; --s1:#070D16; --s2:#0A1220; --s3:#111C2E; --s5:#22334F; --linha:#141F33; --linha-2:#1E2E49;
+    --t1:#f4f4f5; --t2:#a3a3a3; --t3:#8a8a8a; --roxo:#00CFFF; --roxo-texto:#38BDF8; --rosa:#38BDF8; --rosa-texto:#FF7A6B; --neon:#04070D;
+    --ease:cubic-bezier(.22,1,.36,1); --ease-mola:cubic-bezier(.34,1.56,.64,1); --ease-saida:cubic-bezier(.16,1,.3,1);
+  }
+  *{box-sizing:border-box} html,body{height:100%}
+  body{margin:0;background:var(--preto);color:var(--t1);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+
+  /* ---------- tela depois da abertura (placeholder p/ teste) ---------- */
+  .destino{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:radial-gradient(60% 50% at 50% 0%,rgba(0,183,235,.22),transparent 70%),var(--preto)}
+  .destino h2{font-size:clamp(24px,4vw,38px);letter-spacing:-.02em;margin:0 0 8px}
+  .destino p{color:var(--t2);margin:0 0 20px}
+  .destino button{cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 20px;border-radius:99px;border:1px solid var(--linha-2);background:var(--s2);color:var(--t1);font-weight:600;transition:transform .25s var(--ease-mola),border-color .2s var(--ease)}
+  .destino button:hover{transform:translateY(-1px);border-color:var(--s5)}
+
+  /* ---------- abertura ---------- */
+  .abertura{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:24px;overflow:hidden;
+    background:radial-gradient(60% 50% at 50% 0%,rgba(0,183,235,.28),transparent 70%),radial-gradient(50% 40% at 85% 100%,rgba(56,189,248,.18),transparent 70%),var(--preto);
+    --mx:50%;--my:50%;--rx:0deg;--ry:0deg;transition:opacity .48s var(--ease-saida),visibility .48s}
+  .abertura[data-saiu]{opacity:0;visibility:hidden;pointer-events:none}
+  .campo{position:absolute;inset:0;width:100%;height:100%}
+  .brilho{position:absolute;inset:0;pointer-events:none;background:radial-gradient(340px circle at var(--mx) var(--my),rgba(56,189,248,.16),transparent 65%)}
+  .pular{position:absolute;top:18px;right:18px;z-index:2;min-height:40px;padding:8px 14px;border-radius:99px;border:1px solid var(--linha-2);background:rgba(23,23,23,.7);color:var(--t2);font-size:13px;font-weight:600;backdrop-filter:blur(8px);cursor:pointer;transition:color .2s var(--ease),border-color .2s var(--ease),transform .25s var(--ease-mola)}
+  .pular:hover{color:var(--t1);border-color:var(--s5);transform:translateY(-1px)}
+  .painel{position:relative;z-index:1;display:grid;justify-items:center;gap:18px;max-width:560px;text-align:center;transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));transition:transform .22s var(--ease-saida);will-change:transform}
+  .selo{position:relative;display:grid;place-items:center;width:132px;height:132px;border-radius:36px;background:var(--s1);border:1px solid var(--linha-2);box-shadow:0 24px 60px rgba(0,0,0,.55);transition:transform .18s var(--ease-saida);animation:sobe .64s var(--ease-mola) both}
+  .anilho{position:absolute;inset:-10px;border-radius:44px;border:1px dashed rgba(56,189,248,.45);animation:gira 18s linear infinite}
+  .kicker{display:inline-flex;align-items:center;gap:7px;margin:0;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--roxo-texto);animation:sobe .64s var(--ease-mola) .12s both}
+  .titulo{margin:0;font-weight:800;font-size:clamp(40px,7vw,68px);line-height:1;letter-spacing:-.03em;color:var(--t1)}
+  .letra{display:inline-block;animation:letra .56s var(--ease-mola) both;animation-delay:calc(180ms + var(--i)*45ms)}
+  .letra:nth-child(8){color:var(--roxo-texto)}
+  .sub{margin:0;color:var(--t2);font-size:16.5px;line-height:1.6;max-width:42ch;animation:sobe .64s var(--ease-mola) .7s both}
+  .entrar{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:14px 26px;border-radius:99px;border:0;cursor:pointer;background:linear-gradient(120deg,var(--roxo),var(--rosa));color:var(--neon);font-size:15.5px;font-weight:700;box-shadow:0 12px 32px rgba(0,207,255,.45);transition:transform .25s var(--ease-mola),box-shadow .2s var(--ease);animation:sobe .64s var(--ease-mola) .84s both;font-family:inherit}
+  .entrar:hover{transform:translateY(-2px) scale(1.02);box-shadow:0 18px 40px rgba(56,189,248,.45)}
+  .entrar:active{transform:scale(.97)}
+  .entrar:focus-visible,.pular:focus-visible{outline:2px solid var(--roxo-texto);outline-offset:3px}
+  .entrar .seta{transition:translate .25s var(--ease-mola)}
+  .entrar:hover .seta{translate:4px 0}
+  .dica{margin:0;font-size:12.5px;color:var(--t3);animation:sobe .64s var(--ease-mola) .98s both}
+
+  @keyframes sobe{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:none}}
+  @keyframes letra{from{opacity:0;transform:translateY(.45em) rotate(6deg) scale(.8)}to{opacity:1;transform:none}}
+  @keyframes gira{to{transform:rotate(360deg)}}
+  @media (max-width:560px){.painel{gap:14px}.selo{width:108px;height:108px;border-radius:30px}.sub{font-size:15px}}
+  @media (prefers-reduced-motion:reduce){.painel{transform:none!important}.anilho{animation:none!important}}
+</style>
+</head>
+<body>
+  <main class="destino" aria-hidden="true">
+    <div>
+      <h2>Abertura aprovada ✓</h2>
+      <p>É aqui que entra a tela de login / app real quando você plugar no projeto.</p>
+      <button type="button" id="repetir">↺ Repetir a abertura</button>
+    </div>
+  </main>
+
+  <div class="abertura" id="abertura" role="dialog" aria-modal="true" aria-label="Boas-vindas à Somini Academy">
+    <canvas class="campo" id="campo" aria-hidden="true"></canvas>
+    <div class="brilho" aria-hidden="true"></div>
+    <button type="button" class="pular" id="pular">Pular introdução</button>
+    <div class="painel" id="painel">
+      <div class="selo" id="selo">
+        <span class="anilho" aria-hidden="true"></span>
+        <!-- placeholder: trocar pelo logo final quando criar -->
+        <svg width="88" height="88" viewBox="0 0 32 32" aria-hidden="true" overflow="visible">
+          <path d="M11 4.5h10a7.5 7.5 0 0 1 7.5 7.5v4a7.5 7.5 0 0 1-7.5 7.5h-7.2l-5.1 4.3c-.7.6-1.7 0-1.5-.9l.9-4.1A7.5 7.5 0 0 1 3.5 16v-4A7.5 7.5 0 0 1 11 4.5Z" fill="#00CFFF"/>
+          <rect x="11.2" y="10.2" width="3.2" height="6.4" rx="1.6" fill="#fff"/>
+          <rect x="17.6" y="10.2" width="3.2" height="6.4" rx="1.6" fill="#fff"/>
+          <path d="M14 19.2q2 1.4 4 0" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <path d="M27.2 1c.65 2.95.65 2.95 3.6 3.6-2.95.65-2.95.65-3.6 3.6-.65-2.95-.65-2.95-3.6-3.6 2.95-.65 2.95-.65 3.6-3.6Z" fill="#38BDF8"/>
+        </svg>
+      </div>
+      <p class="kicker">✦ Tutor de IA para ENEM e vestibular</p>
+      <h1 class="titulo" id="titulo" aria-label="Somini Academy"></h1>
+      <p class="sub">Pergunte qualquer dúvida. A Somini explica com fonte e transforma em aula, prova e revisão — no seu ritmo.</p>
+      <button type="button" class="entrar" id="entrar">Entrar na Somini Academy <span class="seta">→</span></button>
+      <p class="dica">Mova o mouse: a tela reage a você. Pressione Esc para pular.</p>
+    </div>
+  </div>
+
+<script>
+  var TITULO = "Somini Academy";
+  var titulo = document.getElementById("titulo");
+  TITULO.split("").forEach(function (letra, i) {
+    var s = document.createElement("span");
+    s.className = "letra"; s.style.setProperty("--i", i); s.setAttribute("aria-hidden", "true");
+    s.textContent = letra === " " ? "\u00A0" : letra;
+    titulo.appendChild(s);
+  });
+
+  var abertura = document.getElementById("abertura");
+  var painel = document.getElementById("painel");
+  var selo = document.getElementById("selo");
+  var entrar = document.getElementById("entrar");
+  var reduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function fechar() { abertura.dataset.saiu = ""; parar(); }
+  entrar.addEventListener("click", fechar);
+  document.getElementById("pular").addEventListener("click", fechar);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") fechar(); });
+  document.getElementById("repetir").addEventListener("click", function () {
+    delete abertura.dataset.saiu; ligar(); entrar.focus({ preventScroll: true });
+  });
+
+  abertura.addEventListener("pointermove", function (evento) {
+    if (reduzido) return;
+    var caixa = abertura.getBoundingClientRect();
+    var x = ((evento.clientX - caixa.left) / caixa.width) * 100;
+    var y = ((evento.clientY - caixa.top) / caixa.height) * 100;
+    abertura.style.setProperty("--mx", x + "%");
+    abertura.style.setProperty("--my", y + "%");
+    painel.style.setProperty("--rx", ((50 - y) * 0.06) + "deg");
+    painel.style.setProperty("--ry", ((x - 50) * 0.08) + "deg");
+    var c = selo.getBoundingClientRect();
+    var dx = evento.clientX - (c.left + c.width / 2), dy = evento.clientY - (c.top + c.height / 2);
+    var dist = Math.hypot(dx, dy), forca = dist < 180 ? (1 - dist / 180) * 14 : 0;
+    selo.style.transform = dist > 0.01 ? "translate(" + (dx / dist * forca) + "px," + (dy / dist * forca) + "px)" : "";
+  });
+  abertura.addEventListener("pointerleave", function () {
+    painel.style.setProperty("--rx", "0deg"); painel.style.setProperty("--ry", "0deg"); selo.style.transform = "";
+  });
+
+  /* campo de partículas que foge do ponteiro */
+  var canvas = document.getElementById("campo"), ctx = canvas.getContext("2d");
+  var largura = 0, altura = 0, raf = 0, pontos = [], mouse = { x: -9999, y: -9999 };
+  function redimensionar() {
+    var caixa = canvas.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    largura = caixa.width; altura = caixa.height;
+    canvas.width = Math.floor(largura * dpr); canvas.height = Math.floor(altura * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var total = Math.max(28, Math.min(90, Math.floor(largura * altura / 16000)));
+    pontos = Array.from({ length: total }, function () {
+      return { x: Math.random() * largura, y: Math.random() * altura, vx: (Math.random() - .5) * .35 * (reduzido ? .3 : 1), vy: (Math.random() - .5) * .35 * (reduzido ? .3 : 1), r: 1 + Math.random() * 1.8 };
+    });
+  }
+  function desenhar() {
+    ctx.clearRect(0, 0, largura, altura);
+    pontos.forEach(function (p) {
+      var dx = p.x - mouse.x, dy = p.y - mouse.y, dist = Math.hypot(dx, dy);
+      if (dist < 120 && dist > .01) { var fTeste = reduzido ? .3 : 1; p.x += dx / dist * .9 * fTeste; p.y += dy / dist * .9 * fTeste; }
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < -10) p.x = largura + 10; if (p.x > largura + 10) p.x = -10;
+      if (p.y < -10) p.y = altura + 10; if (p.y > altura + 10) p.y = -10;
+    });
+    ctx.lineWidth = 1;
+    for (var i = 0; i < pontos.length; i++) for (var j = i + 1; j < pontos.length; j++) {
+      var a = pontos[i], b = pontos[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d < 110) { ctx.strokeStyle = "rgba(56,189,248," + ((1 - d / 110) * .22) + ")"; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+    }
+    pontos.forEach(function (p) { ctx.fillStyle = "rgba(124,255,203,.75)"; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); });
+    raf = window.requestAnimationFrame(desenhar);
+  }
+  function aoMover(e) { var c = canvas.getBoundingClientRect(); mouse.x = e.clientX - c.left; mouse.y = e.clientY - c.top; }
+  function parar() { window.cancelAnimationFrame(raf); }
+  var fatorTeste = reduzido ? 0.3 : 1;
+  function ligar() { redimensionar(); desenhar(); }
+  window.addEventListener("resize", redimensionar);
+  window.addEventListener("pointermove", aoMover);
+  parar(); ligar();
+  if (!reduzido) entrar.focus({ preventScroll: true });
+</script>
+</body>
+</html>

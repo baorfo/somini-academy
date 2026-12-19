@@ -1,0 +1,143 @@
+.raiz {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 120;
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+  pointer-events: none;
+}
+.raiz > * {
+  pointer-events: auto;
+}
+.botao {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 132px;
+  height: 132px;
+  padding: 0;
+  border: 0;
+  border-radius: 32px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: transform var(--d-2) var(--ease-mola);
+}
+.botao:hover {
+  transform: translateY(-3px) scale(1.03);
+}
+.botao:active {
+  transform: scale(0.96);
+}
+.botao:focus-visible {
+  outline: 2px solid var(--roxo-texto);
+  outline-offset: 4px;
+}
+.botao :global(.robo3d-caixa) {
+  width: 132px;
+  height: 132px;
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.45));
+}
+.botao :global(.robo3d-caixa canvas) {
+  width: 132px !important;
+  height: 132px !important;
+  display: block;
+}
+.botao :global(.robo3d-caixa[data-falhou="true"])::after {
+  content: "🤖";
+  font-size: 54px;
+}
+.raiz[data-pulando] .botao {
+  animation: mascote-pulo 640ms var(--ease-mola);
+}
+.balao {
+  max-width: 240px;
+  margin: 0 4px 0 0;
+  padding: 11px 14px;
+  border-radius: 16px 16px 4px 16px;
+  border: 1px solid var(--roxo-borda);
+  background: var(--s1);
+  color: var(--t1);
+  font-size: 13.5px;
+  line-height: 1.45;
+  box-shadow: var(--sombra-3);
+  animation: mascote-entra 420ms var(--ease-mola) both;
+}
+.fecharWrap {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  z-index: 2;
+}
+.fechar {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--linha-2);
+  background: var(--s2);
+  color: var(--t2);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--d-1) var(--ease), color var(--d-1) var(--ease), transform var(--d-2) var(--ease-mola);
+}
+.raiz:hover .fechar,
+.fechar:focus-visible {
+  opacity: 1;
+}
+.fechar:hover {
+  color: var(--t1);
+  transform: scale(1.08);
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@keyframes mascote-pulo {
+  0% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(-18px) scale(1.04); }
+  65% { transform: translateY(0) scale(0.97, 1.03); }
+  100% { transform: translateY(0) scale(1); }
+}
+@keyframes mascote-entra {
+  from { opacity: 0; transform: translateY(10px) scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 640px) {
+  .raiz {
+    right: 12px;
+    bottom: 12px;
+  }
+  .botao,
+  .botao :global(.robo3d-caixa),
+  .botao :global(.robo3d-caixa canvas) {
+    width: 96px;
+    height: 96px;
+  }
+  .balao {
+    max-width: 190px;
+    font-size: 12.5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .botao,
+  .balao {
+    animation: none !important;
+    transition: none !important;
+  }
+  .botao:hover {
+    transform: none;
+  }
+}

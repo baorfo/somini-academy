@@ -1,0 +1,119 @@
+.pensando {
+  display: grid;
+  gap: 12px;
+  justify-self: start;
+  width: min(460px, 100%);
+  padding: 14px 16px 12px;
+  border-radius: var(--r-4);
+  background: var(--s1);
+  border: 1px solid var(--linha-2);
+}
+.topo { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 12px; }
+.mascote { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 12px; background: var(--s2); }
+.falas { display: grid; gap: 2px; min-width: 0; }
+.letreiro { position: relative; display: block; min-width: 0; font-size: 14.5px; font-weight: 600; line-height: 1.35; color: var(--t1); }
+.entra { display: block; }
+.sai { position: absolute; inset: 0 0 auto; opacity: 0; pointer-events: none; }
+.agora { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-meta); font-size: 12px; color: var(--t3); }
+.demora { font-size: 12.5px; line-height: 1.4; color: var(--t2); }
+.tempo { min-width: 3ch; text-align: right; font-family: var(--font-meta); font-size: 12px; color: var(--t3); font-variant-numeric: tabular-nums; }
+.dica { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--t3); }
+@media (hover: none) and (pointer: coarse) { .dica { display: none; } }
+
+.indicador { display: inline-flex; align-items: center; gap: 3px; height: 16px; }
+.indicador i { display: block; background: var(--roxo-texto); }
+.indicador[data-tipo="barras"] i { width: 3px; height: 14px; border-radius: 2px; transform: scaleY(0.6); }
+.indicador[data-tipo="pontos"] i { width: 6px; height: 6px; border-radius: 50%; opacity: 0.6; }
+
+.etapas { list-style: none; margin: 0; padding: 0 0 0 8px; display: grid; }
+.etapa {
+  position: relative;
+  display: grid;
+  grid-template-columns: 18px auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 28px;
+  font-size: 13px;
+  color: var(--t2);
+}
+.etapa:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 8.25px;
+  top: 22px;
+  width: 1.5px;
+  height: 12px;
+  border-radius: 1px;
+  background: var(--roxo);
+  transform-origin: top;
+}
+.marca { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--roxo); }
+.check { width: 12px; height: 12px; }
+.check path { fill: none; stroke: var(--branco); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 14; }
+.nome { white-space: nowrap; }
+.detalhe {
+  justify-self: start;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 1px 8px;
+  border-radius: 99px;
+  background: var(--s2);
+  color: var(--t3);
+  font-family: var(--font-meta);
+  font-size: 12px;
+}
+.duracao { grid-column: 4; font-family: var(--font-meta); font-size: 12px; color: var(--t3); font-variant-numeric: tabular-nums; }
+
+.pensou[aria-expanded="true"] { color: var(--roxo-texto); }
+.resumoCorpo { justify-self: start; margin: -6px 0 0 6px; padding: 4px 12px 4px 4px; border-left: 2px solid var(--linha); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .pensando { animation: pensa-chega 420ms var(--ease-mola) backwards; }
+  .entra { animation: letreiro-entra 300ms var(--ease-saida) backwards; }
+  .sai { animation: letreiro-sai 300ms var(--ease-saida) backwards; }
+  .demora { animation: pensa-aparece 320ms var(--ease-saida) backwards; }
+  .indicador[data-tipo="barras"] i { animation: pensa-barra 1s var(--ease) calc(var(--i, 0) * 150ms) infinite backwards; }
+  .indicador[data-tipo="pontos"] i { animation: pensa-ponto 1s var(--ease) calc(var(--i, 0) * 150ms) infinite backwards; }
+  .etapa { animation: etapa-entra 360ms var(--ease-saida) backwards; }
+  .marca { animation: pensa-estala 360ms var(--ease-saida) backwards; }
+  .check path { animation: pensa-risca 320ms var(--ease-saida) 120ms backwards; }
+  .etapa:not(:last-child)::after { animation: pensa-fio 420ms var(--ease-saida) 120ms backwards; }
+  .resumoCorpo .etapa,
+  .resumoCorpo .marca { animation-delay: calc(min(var(--i, 0), 8) * 50ms); }
+  .resumoCorpo .check path,
+  .resumoCorpo .etapa:not(:last-child)::after { animation-delay: calc(min(var(--i, 0), 8) * 50ms + 120ms); }
+  .pensou[aria-expanded="true"] > svg { animation: pensou-cerebro 520ms var(--ease-mola); }
+
+  [data-movimento="suave"] .pensando,
+  [data-movimento="suave"] .entra,
+  [data-movimento="suave"] .sai,
+  [data-movimento="suave"] .demora,
+  [data-movimento="suave"] .etapa,
+  [data-movimento="suave"] .marca { animation-duration: 640ms; }
+  [data-movimento="suave"] .indicador i { animation-duration: 2s; }
+
+  .pensando[data-movimento="sem"],
+  .pensando[data-movimento="sem"] *,
+  .pensando[data-movimento="sem"] *::after,
+  [data-movimento="sem"] .resumoCorpo *,
+  [data-movimento="sem"] .resumoCorpo *::after,
+  [data-movimento="sem"] .pensou > svg { animation: none !important; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .pensou:hover > svg { animation: pensou-cerebro 520ms var(--ease-mola); }
+  [data-movimento="sem"] .pensou:hover > svg { animation: none; }
+}
+
+@keyframes pensa-chega { from { opacity: 0; transform: translateY(8px) scale(0.97); } }
+@keyframes letreiro-entra { from { opacity: 0; transform: translateY(70%); } }
+@keyframes letreiro-sai { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-70%); } }
+@keyframes pensa-aparece { from { opacity: 0; transform: translateY(3px); } }
+@keyframes pensa-barra { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
+@keyframes pensa-ponto { 0%, 100% { opacity: 0.35; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.15); } }
+@keyframes etapa-entra { from { opacity: 0; transform: translateX(-8px); } }
+@keyframes pensa-estala { 0% { transform: scale(0.6); } 70% { transform: scale(1.15); } }
+@keyframes pensa-risca { from { stroke-dashoffset: 14; } }
+@keyframes pensa-fio { from { transform: scaleY(0); } }
+@keyframes pensou-cerebro { 0%, 100% { transform: none; } 40% { transform: rotate(-12deg) scale(1.12); } 70% { transform: rotate(6deg); } }

@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Somini Academy — Mascote Clay Robot (teste)</title>
+<style>
+  :root{--s1:#070D16;--s2:#0A1220;--s5:#22334F;--linha:#141F33;--linha-2:#1E2E49;--t1:#f4f4f5;--t2:#a3a3a3;--t3:#8a8a8a;--roxo:#00CFFF;--roxo-texto:#38BDF8;--rosa:#38BDF8;--ease-mola:cubic-bezier(.34,1.56,.64,1);--ease:cubic-bezier(.22,1,.36,1)}
+  *{box-sizing:border-box}html,body{height:100%}
+  body{margin:0;background:#000;color:var(--t1);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:grid;place-items:center;text-align:center;padding:24px}
+  h1{font-size:clamp(24px,4vw,36px);margin:0 0 10px;letter-spacing:-.02em}
+  p{color:var(--t2);max-width:44ch;margin:0 auto}
+  .hint{margin-top:14px;font-size:13px;color:var(--t3)}
+  /* mascote */
+  .raiz{position:fixed;right:18px;bottom:18px;z-index:120;display:grid;justify-items:end;gap:6px}
+  .botao{position:relative;display:grid;place-items:center;width:132px;height:132px;padding:0;border:0;border-radius:32px;background:transparent;cursor:pointer;transition:transform .25s var(--ease-mola)}
+  .botao:hover{transform:translateY(-3px) scale(1.03)}
+  .botao:active{transform:scale(.96)}
+  .botao:focus-visible{outline:2px solid var(--roxo-texto);outline-offset:4px}
+  .caixa{width:132px;height:132px;display:grid;place-items:center;filter:drop-shadow(0 18px 24px rgba(0,0,0,.45))}
+  .caixa canvas{width:132px!important;height:132px!important;display:block}
+  .balao{max-width:240px;margin:0 4px 0 0;padding:11px 14px;border-radius:16px 16px 4px 16px;border:1px solid rgba(167,139,250,.5);background:var(--s1);color:var(--t1);font-size:13.5px;line-height:1.45;box-shadow:0 24px 60px rgba(0,0,0,.55);animation:entra .42s var(--ease-mola) both;text-align:left}
+  .fecharWrap{position:absolute;top:-8px;right:-8px;z-index:2}
+  .fechar{display:grid;place-items:center;width:22px;height:22px;padding:0;border-radius:50%;border:1px solid var(--linha-2);background:var(--s2);color:var(--t2);cursor:pointer;opacity:0;transition:opacity .2s var(--ease),transform .25s var(--ease-mola);font-size:12px;line-height:1}
+  .raiz:hover .fechar,.fechar:focus-visible{opacity:1}
+  @keyframes pulo{0%{transform:translateY(0) scale(1)}35%{transform:translateY(-18px) scale(1.04)}65%{transform:translateY(0) scale(.97,1.03)}100%{transform:translateY(0) scale(1)}}
+  @keyframes entra{from{opacity:0;transform:translateY(10px) scale(.94)}to{opacity:1;transform:none}}
+  .pulando .botao{animation:pulo .64s var(--ease-mola)}
+  @media(max-width:640px){.botao,.caixa,.caixa canvas{width:96px;height:96px}.balao{max-width:190px;font-size:12.5px}}
+  @media(prefers-reduced-motion:reduce){.botao,.balao{animation:none!important;transition:none!important}.botao:hover{transform:none}}
+</style>
+</head>
+<body>
+  <main>
+    <h1>Clay Robot — mascote Somini</h1>
+    <p>Ele segue o cursor com os olhos e a cabeça, anda com balanço, pisca e acena quando você clica. As dicas giram a cada 9s.</p>
+    <p class="hint">Mova o mouse pela tela · clique no robô · Esc não faz nada aqui, é só o teste</p>
+  </main>
+
+  <div class="raiz" id="raiz">
+    <p class="balao" id="balao" role="status">Oi! Clique em mim quando travar numa matéria.</p>
+    <button type="button" class="botao" id="botao" aria-label="Mascote Somini: mostrar dica de estudo" title="Clique para uma dica">
+      <span class="caixa" id="caixa" aria-hidden="true"></span>
+    </button>
+    <span class="fecharWrap"><button type="button" class="fechar" id="fechar" aria-label="Esconder mascote">✕</button></span>
+  </div>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}
+</script>
+<script type="module">
+import * as THREE from "three";
+
+const DICAS = [
+  "Oi! Clique em mim quando travar numa matéria.",
+  "Dica: comece perguntando o recorte — 'fotossíntese no ENEM', por exemplo.",
+  "Errou um cartão? Ele volta na revisão, sem drama.",
+  "No simulado do dia, cada erro vira revisão automática.",
+  "Peça mapa mental quando a matéria parecer um emaranhado.",
+  "Redação ENEM: cole o tema e eu corrijo por competência.",
+];
+let indice = 0;
+const balao = document.getElementById("balao");
+const raiz = document.getElementById("raiz");
+const alternar = () => { indice = (indice + 1) % DICAS.length; balao.textContent = DICAS[indice]; balao.style.animation = "none"; void balao.offsetWidth; balao.style.animation = ""; };
+setInterval(alternar, 9000);
+document.getElementById("botao").addEventListener("click", () => {
+  raiz.classList.add("pulando"); alternar();
+  setTimeout(() => raiz.classList.remove("pulando"), 640);
+});
+document.getElementById("fechar").addEventListener("click", () => { balao.style.display = "none"; });
+
+const caixa = document.getElementById("caixa");
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" }); }
+catch (e) { caixa.textContent = "🤖"; throw e; }
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+renderer.setSize(132, 132);
+renderer.setClearColor(0x000000, 0);
+caixa.appendChild(renderer.domElement);
+
+const cena = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 60);
+camera.position.set(0, 1.1, 6.4);
+cena.add(new THREE.HemisphereLight(0xffffff, 0x1a1033, 1.15));
+const chave = new THREE.DirectionalLight(0xffffff, 2.2); chave.position.set(3.5, 5, 4); cena.add(chave);
+const rim = new THREE.DirectionalLight(0x7cFFCB, 1.2); rim.position.set(-4, 2, -3); cena.add(rim);
+const baixo = new THREE.PointLight(0x00cfff, 12, 12); baixo.position.set(0, -1.5, 3); cena.add(baixo);
+
+const grupo = new THREE.Group(); cena.add(grupo);
+const barro = (cor) => new THREE.MeshStandardMaterial({ color: cor, roughness: 0.82, metalness: 0.04 });
+const brilho = new THREE.MeshStandardMaterial({ color: 0x1b1030, emissive: 0x00cfff, emissiveIntensity: 1.6, roughness: 0.25 });
+const esfera = (r, x, y, z, material, yEscala = 1) => {
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(r, 40, 32), material);
+  mesh.position.set(x, y, z); mesh.scale.set(1, yEscala, 1); grupo.add(mesh); return mesh;
+};
+const corpo = esfera(0.72, 0, 0.55, 0, barro(0xf2c9a0), 0.92);
+const pescoco = esfera(0.22, 0, 1.28, 0, barro(0xe8b07d), 0.8);
+const cabeca = esfera(0.95, 0, 2.35, 0, barro(0xf6d3ab), 0.92);
+const visor = new THREE.Mesh(new THREE.SphereGeometry(0.78, 40, 28, -0.72, 1.44, 0.95, 1.05), brilho);
+visor.position.set(0, 2.38, 0.28); visor.rotation.set(0.12, 0, 0); grupo.add(visor);
+const olhos = [-1, 1].map((lado) => esfera(0.15, lado * 0.34, 2.5, 0.98, new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 2.2, roughness: 0.2 }), 1.35));
+const antena = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.55, 12), barro(0xe8b07d));
+antena.position.set(0, 3.45, 0); antena.rotation.z = -0.18; grupo.add(antena);
+const bola = esfera(0.17, 0.1, 3.78, 0, new THREE.MeshStandardMaterial({ color: 0x7cFFCB, emissive: 0x7cFFCB, emissiveIntensity: 1.4, roughness: 0.3 }));
+const bracos = [];
+[-1, 1].forEach((lado) => {
+  const ombro = esfera(0.3, lado * 0.78, 0.85, 0, barro(0xf2c9a0));
+  const mao = esfera(0.24, lado * 1.02, 0.08, 0.1, barro(0xe8b07d));
+  bracos.push({ mesh: ombro, baseY: ombro.position.y, fase: lado < 0 ? 0 : Math.PI });
+  bracos.push({ mesh: mao, baseY: mao.position.y, fase: lado < 0 ? 0.4 : Math.PI + 0.4 });
+});
+const pes = [-1, 1].map((lado) => esfera(0.34, lado * 0.38, -0.18, 0.18, barro(0xe8b07d), 0.55));
+const sombra = new THREE.Mesh(new THREE.CircleGeometry(1.25, 40), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35 }));
+sombra.rotation.x = -Math.PI / 2; sombra.position.y = -0.58; cena.add(sombra);
+grupo.position.y = -0.35;
+
+const ponteiro = { x: 0, y: 0, ativo: false };
+window.addEventListener("pointermove", (e) => {
+  ponteiro.x = (e.clientX / Math.max(1, innerWidth)) * 2 - 1;
+  ponteiro.y = (e.clientY / Math.max(1, innerHeight)) * 2 - 1;
+  ponteiro.ativo = true;
+}, { passive: true });
+
+const relogio = new THREE.Clock();
+let piscar = 0, pulo = 0;
+document.getElementById("botao").addEventListener("click", () => { pulo = performance.now(); });
+
+let tempoAcumulado = 0, ultimoQuadro = performance.now();
+function quadro() {
+  requestAnimationFrame(quadro);
+  const agoraMs = performance.now();
+  const delta = Math.min(agoraMs - ultimoQuadro, 100) / 1000;
+  ultimoQuadro = agoraMs;
+  const reduzido = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  tempoAcumulado += delta * (reduzido ? 0.35 : 1);
+  const t = tempoAcumulado, agora = agoraMs;
+  const desde = agora - pulo;
+  const salto = pulo && desde < 640 ? Math.sin((desde / 640) * Math.PI) * 0.55 : 0;
+  const alvoY = ponteiro.ativo ? THREE.MathUtils.clamp(-ponteiro.y, -1, 1) * 0.22 : 0;
+  const alvoX = ponteiro.ativo ? THREE.MathUtils.clamp(ponteiro.x, -1, 1) * 0.38 : 0;
+  cabeca.rotation.y += (alvoX - cabeca.rotation.y) * 0.07;
+  cabeca.rotation.x += (alvoY - cabeca.rotation.x) * 0.07;
+  visor.rotation.y = cabeca.rotation.y; visor.rotation.x = cabeca.rotation.x + 0.12;
+  olhos.forEach((olho) => { olho.position.y = 2.5 + cabeca.rotation.x * 0.18; olho.position.x = (olho.position.x < 0 ? -0.34 : 0.34) + cabeca.rotation.y * 0.14; });
+  const andar = Math.sin(t * 2.1);
+  grupo.position.y = -0.35 + Math.abs(Math.sin(t * 4.2)) * 0.06 + salto;
+  grupo.rotation.z = andar * 0.045;
+  cabeca.position.y = 2.35 + Math.sin(t * 2.1) * 0.045 + salto * 0.25;
+  cabeca.rotation.z = Math.sin(t * 1.4) * 0.04;
+  bola.position.y = 3.78 + Math.sin(t * 3) * 0.05;
+  antena.rotation.z = -0.18 + Math.sin(t * 2.3) * 0.08;
+  bracos.forEach((b, i) => { const acena = salto > 0.02 && i === 3; b.mesh.position.y = b.baseY + Math.sin(t * 4.2 + b.fase) * (acena ? 0.6 : 0.12) + (acena ? Math.sin(t * 18) * 0.05 : 0); });
+  pes[0].position.y = -0.18 + (andar > 0 ? Math.abs(andar) * 0.08 : 0);
+  pes[1].position.y = -0.18 + (andar < 0 ? Math.abs(andar) * 0.08 : 0);
+  if (t > piscar + 2.6 + ((Math.floor(t * 10) * 37) % 18) / 10) piscar = t;
+  const piscando = t - piscar < 0.12;
+  olhos.forEach((olho) => olho.scale.set(1, piscando ? 0.1 : 1.35, 1));
+  sombra.scale.setScalar(1 + salto * 0.35);
+  sombra.material.opacity = 0.35 - salto * 0.12;
+  camera.position.x += ((ponteiro.ativo ? ponteiro.x * 0.7 : 0) - camera.position.x) * 0.04;
+  camera.position.y += ((ponteiro.ativo ? 1.1 - ponteiro.y * 0.35 : 1.1) - camera.position.y) * 0.04;
+  camera.lookAt(0, 1.5, 0);
+  renderer.render(cena, camera);
+}
+quadro();
+</script>
+</body>
+</html>
